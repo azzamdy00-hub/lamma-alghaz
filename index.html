@@ -110,9 +110,25 @@ body{position:relative;touch-action:manipulation}
 @media(max-height:720px){.playing main{gap:4px;padding-top:6px}.playing #q{margin:2px 0;padding:4px 10px;min-height:60px;font-size:22px}.playing #msg{min-height:30px;margin:0 auto;font-size:19px}.playing .row .b{padding:7px}.playing .row #next{padding:8px;font-size:21px}.playing .row{padding-bottom:5px}}
 #mute,#purse{border:0;box-shadow:none;outline:0}
 #purse svg circle:first-child{stroke:none}
+.playing #stage:not(.pick){height:clamp(350px,calc(100vh - 400px),470px);height:clamp(350px,calc(100dvh - 400px),470px);background-image:radial-gradient(circle at 50% 35%,#fff8e6,#f0d5a4 75%,#dcb377)}
+.playing #stage .o:has(>img)::after{content:"";position:absolute;left:4px;right:4px;bottom:-3px;height:14px;border-radius:50%;background:#0006;filter:blur(4px);z-index:-1}
+.playing .ic{transform:scale(1.15)}
+.win{position:absolute;top:18px;left:50%;transform:translateX(-50%);width:220px;height:180px;overflow:hidden;border:9px solid #8a5326;border-radius:110px 110px 8px 8px;background:linear-gradient(#8fd3f4,#ffe6b0);box-shadow:0 0 0 3px #2b1a14,0 6px 10px #0004;transition:background .6s}
+.win::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#0000 calc(50% - 3px),#8a5326 0 calc(50% + 3px),#0000 0),linear-gradient(#0000 calc(64% - 3px),#8a5326 0 calc(64% + 3px),#0000 0)}
+.win.night{background:linear-gradient(#0d1033,#2e2a66)}
+.bed i{position:absolute;display:block;border:3px solid #2b1a14}
+.bed .head{left:14px;bottom:12px;width:30px;height:135px;background:#8a5326;border-radius:16px 16px 4px 4px}
+.bed .mat{left:36px;right:16px;bottom:22px;height:56px;background:#fffaf0;border-radius:10px;box-shadow:0 14px 0 -3px #8a5326}
+.bed .pillow{left:46px;bottom:72px;width:96px;height:34px;background:#cfe6f5;border-radius:18px}
+#stage .o:has(>img){transition:top .8s,left .8s,transform .8s}
+#stage .o.lying{left:47%!important;top:calc(100% - 90px)!important;transform:translate(-50%,-50%) rotate(-90deg)}
+#stage .o.lying::after{display:none}
+#stage .o.lying img{animation:none}
+.quilt{position:absolute;left:47%;right:14px;bottom:20px;height:100px;background:repeating-linear-gradient(45deg,#2f6e8f 0 14px,#3b83a8 14px 28px);border:3px solid #2b1a14;border-top:12px solid #ffd45c;border-radius:26px 12px 10px 10px;animation:enter .6s}
 </style>
 </head>
 <body>
+<div id="load" style="position:fixed;inset:0;z-index:99;background:#3a2016;color:#ffd45c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;font:700 40px Lalezar,Tajawal,sans-serif">لمة الألغاز<small style="font-size:18px;color:#fff">جاري التحميل…</small></div>
 <div class="sadu"></div>
 <main>
 <header><h1>لمة الألغاز</h1><span id="lv"></span></header>
@@ -188,7 +204,7 @@ const L=[[
  boy.firstChild.src=SAD[0];mum.firstChild.src=SAD[1];
  const wheel=(x,n)=>`<g data-w="${n}"><circle cx="${x}" cy="88" r="27" fill="#222" stroke="#111" stroke-width="3"/><circle cx="${x}" cy="88" r="11" fill="#ccc"/></g>`;
  const car=add(`<svg width="220" height="118" viewBox="0 0 220 118" style="display:block;overflow:visible"><path d="M8 88V55q0-8 10-8h28l24-34q4-6 12-6h70q8 0 12 6l22 34 20 5q8 2 8 10v26z" fill="#2f9e8f" stroke="#2b1a14" stroke-width="4" stroke-linejoin="round"/><path d="M63 45l19-28h30v28zM122 17h27l19 28h-46z" fill="#bfe8ff" stroke="#2b1a14" stroke-width="3"/>${wheel(55,0)}${wheel(167,1)}</svg>`,50,70);
- const sand=add(`<svg width="220" height="26" viewBox="0 96 220 26" style="display:block"><path d="M0 106q55-18 110 0t110 0v14H0z" fill="#d9a85b"/></svg>`,50,84.3);sand.style.pointerEvents='none';
+ const sand=add(`<svg width="220" height="26" viewBox="0 96 220 26" style="display:block"><path d="M0 106q55-18 110 0t110 0v14H0z" fill="#d9a85b"/></svg>`,50,70);sand.style.pointerEvents='none';sand.style.marginTop='50px';
  S.style.background='linear-gradient(#aee0ff 55%,#e8b96a 55%)';
  const flat=[];let w,top;
  car.addEventListener('pointerdown',v=>{w=v.target.closest('[data-w]');top=car.offsetTop});
@@ -222,10 +238,16 @@ const L=[[
 ,
 {q:'الجد صالح: «وين نظارتي؟»',h:'طالع فوق راسه زين.',go(){
  me(50,52);['📻','🪑','📿'].forEach((e,i)=>touch(add(e,18+i*32,87),{tap:no}));
- const g=add('👓',50,34,34);touch(g,{tap(){g.style.top='37.5%';win('على راسه من الصبح!')}})}},
-{q:'الجد صالح: «أبي أنام»',h:'اسحب الشمس برّا.',go(){
+ const g=add('👓',50,52,34);g.style.marginTop='-63px';touch(g,{tap(){g.style.marginTop='-51px';win('على راسه من الصبح!')}})}},
+{q:'الجد صالح: «أبي أنام»',h:'اسحب الشمس لين تغيب ورا النافذة.',go(){
  me(50,65);touch(hero,{tap:()=>say('«لا تهزني يا ولدي!»')});
- touch(add('☀️',80,18,70),{drop(e){const x=e.offsetLeft,y=e.offsetTop;if(x<0||x>S.clientWidth||y<0||y>S.clientHeight){e.remove();S.style.background='#171235';add('🌙',20,18);add('💤',72,35);win('نام الجد.')}}})}}
+ const w=document.createElement('div');w.className='win';S.prepend(w);
+ const sun=add('☀️',50,45,70);w.append(sun);
+ const bed=document.createElement('div');bed.className='bed';bed.innerHTML='<i class="head"></i><i class="mat"></i><i class="pillow"></i>';S.insertBefore(bed,hero);
+ touch(sun,{drop(el){const x=el.offsetLeft,y=el.offsetTop;
+  if(x<20||x>w.clientWidth-20||y<20||y>w.clientHeight-20){el.remove();w.classList.add('night');const m=add('🌙',50,42,62);w.append(m);S.style.boxShadow='inset 0 0 0 999px #17123573';win('غابت الشمس ونام الجد.');
+   setTimeout(()=>{if(!hero||!bed.isConnected)return;hero.classList.add('lying');const q=document.createElement('div');q.className='quilt';S.append(q);const z=add('💤',24,50,44);z.style.top='calc(100% - 180px)'},700)}
+  else{el.style.left='50%';el.style.top='45%'}}})}}
 ],[
 {q:'نورة: «جوالي بيطفي!»',h:'وصّل الشاحن بالجوال.',go(){
  me(50,40);const ph=add('📱',75,78,64);add('🛋️',50,90,40);
@@ -236,7 +258,7 @@ const L=[[
  S.onpointerdown=()=>{if(!done){say('أزعجتها! العدّ من جديد 😤');wait()}};wait()}}
 ]];
 
-function clear(){S.classList.remove('shake');S.style.animation='none';void S.offsetWidth;S.style.animation='';money();const pp=document.getElementById('pop');if(pp)pp.hidden=true;document.body.classList.remove('onmenu','playing');timers.forEach(clearTimeout);timers=[];done=false;hero=null;S.innerHTML='';S.style.background='';S.onpointerdown=null;say('');$('next').hidden=true}
+function clear(){S.style.boxShadow='';S.classList.remove('shake');S.style.animation='none';void S.offsetWidth;S.style.animation='';money();const pp=document.getElementById('pop');if(pp)pp.hidden=true;document.body.classList.remove('onmenu','playing');timers.forEach(clearTimeout);timers=[];done=false;hero=null;S.innerHTML='';S.style.background='';S.onpointerdown=null;say('');$('next').hidden=true}
 // [البطل، اللي معه، مكان اللي معه، رقم اللغز، العنوان]  0 سعود، 1 الجد، 2 أم سعود
 const M=[
 [0,null,0,0,'سعود وأمه: «مغرّزين!»'],
@@ -273,7 +295,7 @@ n|كم مرة تقدر تطرح ٥ من ٢٥؟|1||بعدها يصير ٢٠.
 t|أمي تبي تسمع الأخبار|📻|🪑,👓,🔌|زمان أول.
 c|له رقبة وما له راس؟|القارورة|الزرافة,الخروف|نشرب منها.
 d|دخّل المفتاح للخيمة|🔑|🏕️|اسحب المفتاح.
-s|اضغط من ٥ إلى ١ بالعكس|٥,٤,٣,٢,١||ابدأ بالخمسة.
+t|وش نشرب فيه القهوة؟|☕|📻,🔑,👓|الفنجال.
 c|وش اللي في وسط مكة؟|حرف الكاف|الحرم,السوق|حروف.
 n|أربع زوايا، بكل زاوية قط، وقدام كل قط ثلاث. كم قط؟|4||نفسهم.
 c|أخت خالك وليست خالتك، من هي؟|أمك|عمتك,جدتك|قريبة مرة.
@@ -315,6 +337,9 @@ function play(i){
  const m=M[i];clear();document.body.classList.add('playing');S.className='';$('home').hidden=$('hint').hidden=$('again').hidden=false;cur=[m[0],i];
  $('lv').textContent=`المرحلة ${i+1} من ${M.length}`;$('q').innerHTML=m[4];$('next').textContent=i==M.length-1?'المراحل':'اللي بعده';
  A[m[3]].go();
+ {const y=hero.offsetTop+40,car=S.style.background.includes('gradient');
+ S.style.background=car?`linear-gradient(#aee0ff ${y}px,#c8914a ${y}px,#e8b96a ${y+6}px,#e8b96a)`
+ :`linear-gradient(#0000 ${y}px,#5a2a1e ${y}px,#5a2a1e ${y+8}px,#0000 ${y+8}px),linear-gradient(#0000 ${y+8}px,#a8393d ${y+8}px,#7e1f2b),repeating-linear-gradient(90deg,#f6e3bc 0 46px,#efd6a6 46px 50px)`}
  if(m[1]!==null){hero.style.left='39%';add(face(m[1],165),62,parseFloat(hero.style.top)).style.pointerEvents='none';S.querySelectorAll('[data-k="👓"]').forEach(e=>e.style.left='39%')}}
 $('next').onclick=()=>cur[1]==M.length-1?stages():play(cur[1]+1);
 $('again').onclick=()=>play(cur[1]);
@@ -370,6 +395,7 @@ async function share(b){const url=LINK||(/^https?:/.test(location.protocol)&&!/c
 const shareBtn=()=>{const b=btn('مشاركة اللعبة 🔗',()=>share(b),'b share');return b};
 $('home').onclick=menu;
 theme();menu();
+document.getElementById('load').remove();
 </script>
 </body>
 </html>
