@@ -190,7 +190,10 @@ function touch(e,{tap,move,drop}={}){
 const say=t=>$('msg').textContent=t;
 // أصوات الأب — ملفات صوتية جاهزة، بدون أي مفتاح API داخل الكود
 const dadSounds={help:new Audio('./audio/dad_help.mp3'),win:new Audio('./audio/dad_win.mp3'),wrong:new Audio('./audio/dad_wrong.mp3')};
-function playDad(name){try{if(typeof set!='undefined'&&(set.mute||!set.sfx))return;const s=dadSounds[name];if(!s)return;s.volume=typeof set!='undefined'?Math.max(0,Math.min(1,set.vol/100)):1;s.currentTime=0;s.play().catch(()=>{})}catch(e){}}
+let dadPending=null;
+function playDad(name){try{if(typeof set!='undefined'&&(set.mute||!set.sfx))return;const s=dadSounds[name];if(!s)return;s.volume=typeof set!='undefined'?Math.max(0,Math.min(1,set.vol/100)):1;s.currentTime=0;const p=s.play();if(p&&p.catch)p.catch(()=>{dadPending=name})}catch(e){dadPending=name}}
+// فتح الصوت بأول لمسة من اللاعب (متصفحات الجوال تمنع الصوت قبل تفاعل المستخدم)
+document.addEventListener('pointerdown',()=>{Object.values(dadSounds).forEach(s=>{try{s.load()}catch(e){}});if(dadPending){const n=dadPending;dadPending=null;playDad(n)}},{passive:true});
 const no=()=>{if(done)return;playDad('wrong');say('لا يا بعدي، فكّر زين 🤔');S.classList.remove('shake');void S.offsetWidth;S.classList.add('shake');navigator.vibrate&&navigator.vibrate(80)};
 function party(){for(let i=0;i<36;i++){const c=document.createElement('i');c.className='conf';c.style.cssText=`left:${Math.random()*100}%;background:${['#ffd45c','#3fd0c9','#b3262e','#2f8a5f','#fff'][i%5]};animation-delay:${Math.random()*.4}s`;document.body.append(c);setTimeout(()=>c.remove(),2400)}}
 document.addEventListener('click',e=>{if(e.target.closest('button.b,.card,.gear')&&typeof set!='undefined'&&set.sfx)note(660,0,.07,.18)});
