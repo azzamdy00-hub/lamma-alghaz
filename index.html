@@ -189,7 +189,7 @@ function touch(e,{tap,move,drop}={}){
 }
 const say=t=>$('msg').textContent=t;
 // أصوات الأب — ملفات صوتية جاهزة، بدون أي مفتاح API داخل الكود
-const dadSounds={help:new Audio('./audio/dad_help.mp3'),win:new Audio('./audio/dad_win.mp3'),wrong:new Audio('./audio/dad_wrong.mp3')};
+const dadSounds={help:new Audio('./audio/dad_help.mp3'),win:new Audio('./audio/dad_win.mp3'),wrong:new Audio('./audio/dad_wrong.mp3?v=2')};
 let dadPending=null;
 function playDad(name){try{if(typeof set!='undefined'&&(set.mute||!set.sfx))return;const s=dadSounds[name];if(!s)return;s.volume=typeof set!='undefined'?Math.max(0,Math.min(1,set.vol/100)):1;s.currentTime=0;const p=s.play();if(p&&p.catch)p.catch(()=>{dadPending=name})}catch(e){dadPending=name}}
 // فتح الصوت بأول لمسة من اللاعب (متصفحات الجوال تمنع الصوت قبل تفاعل المستخدم)
